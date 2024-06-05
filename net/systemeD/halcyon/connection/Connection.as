@@ -39,11 +39,6 @@ package net.systemeD.halcyon.connection {
 		public function set apiBase(api:String):void { apiBaseURL = api; }
 		public function get apiDomain():String { return apiBaseURL.replace(/(^https?:\/\/.+?\/).+$/, "$1"); }
 
-		// OAuth getters
-		public function get oauthRequestToken():String { return apiDomain+"oauth/request_token"; }
-		public function get oauthAccessToken():String { return apiDomain+"oauth/access_token"; }
-		public function get oauthAuthURL():String { return apiDomain+"oauth/authorize"; }
-
         // connection events
         public static var LOAD_STARTED:String = "load_started";
         public static var LOAD_COMPLETED:String = "load_completed";
@@ -640,21 +635,22 @@ package net.systemeD.halcyon.connection {
 								top:Number, bottom:Number):void {
 	    }
 	    public function loadEntityByID(type:String, id:Number):void {}
-	    public function setAuthToken(id:Object):void {}
-		public function deleteAuthToken():void {}
-        public function setAccessToken(key:String, secret:String):void {}
         public function createChangeset(tags:Object):void {}
         public function closeChangeset(callback:Function=null):void {}
         public function uploadChanges(closeAfterwards:Boolean=false):* {}
         public function fetchUserTraces(refresh:Boolean=false):void {}
         public function fetchTrace(id:Number, callback:Function):void {}
-        public function hasAccessToken():Boolean { return false; }
         public function fetchHistory(entity:Entity, callback:Function):void {}
-
 		public function loadEntity(entity:Entity):void {
 			loadEntityByID(entity.getType(),entity.id);
 		}
-
+		
+		// OAuth2 support
+		public var oauthAccessToken:String;          // Access token, should be set either from SharedObject (cookie) or from osm.org response
+		public function setAccessToken(token:String):void {}
+		public function hasAccessToken():Boolean { return false; }
+		public function getAccessToken():String { return ""; }
+		public function deleteAccessToken():void {}
     }
 
 }

@@ -9,7 +9,6 @@ package net.systemeD.potlatch2.save {
     import mx.events.CloseEvent;
     import net.systemeD.halcyon.connection.*;
     import net.systemeD.potlatch2.controller.*;
-    import org.iotashan.oauth.*;
 
     public class SaveManager {
     
@@ -64,11 +63,9 @@ package net.systemeD.potlatch2.save {
 			oauthPanel.setConnection(_connection);
             
             var listener:Function = function(event:Event):void {
-                var accessToken:OAuthToken = oauthPanel.accessToken;
                 if ( oauthPanel.shouldRemember ) {
-                    var obj:SharedObject = SharedObject.getLocal("access_token","/");
-                    obj.setProperty("oauth_token", accessToken.key);
-                    obj.setProperty("oauth_token_secret", accessToken.secret);
+                    var obj:SharedObject = SharedObject.getLocal("oauth2_access_token","/");
+                    obj.setProperty("access_token", _connection.oauthAccessToken);
                     try { obj.flush(); } catch (e:Error) {}
                 }
                 onCompletion();

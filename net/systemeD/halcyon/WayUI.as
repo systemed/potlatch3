@@ -588,7 +588,7 @@ package net.systemeD.halcyon {
 
 			var t1:Number = (pathlength/2 - tf.width/2) / pathlength; var p1:Array=pointAt(t1);
 			var t2:Number = (pathlength/2 + tf.width/2) / pathlength; var p2:Array=pointAt(t2);
-			var mult:Number = (Capabilities.playerType == "Desktop") ? Number(nameformat.size)*1.8 : 1;
+			var mult:Number = (Capabilities.playerType == "Desktop") ? Number(nameformat.size) : 1;
 
 			var angleOffset:Number; // so we can do a 180º if we're running backwards
 			var offsetSign:Number;  // -1 if we're starting at t2
