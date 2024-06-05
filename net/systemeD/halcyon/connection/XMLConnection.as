@@ -5,7 +5,6 @@ package net.systemeD.halcyon.connection {
 	import mx.rpc.events.*;
 	import flash.system.Security;
 	import flash.net.*;
-    import org.iotashan.oauth.*;
 
 	import net.systemeD.halcyon.AttentionEvent;
 	import net.systemeD.halcyon.MapEvent;
@@ -95,55 +94,12 @@ package net.systemeD.halcyon.connection {
         private function mapLoadStatus(event:HTTPStatusEvent):void {
         }
 
-        protected var appID:OAuthConsumer;
-        protected var authToken:OAuthToken;
 
-	    override public function setAuthToken(id:Object):void {
-	        authToken = OAuthToken(id);
-	    }
-
-		override public function deleteAuthToken():void {
-			authToken = null;
-            var obj:SharedObject = SharedObject.getLocal("access_token","/");
-            obj.setProperty("oauth_token", null);
-            obj.setProperty("oauth_token_secret", null);
-            try { obj.flush(); } catch (e:Error) {}
-		}
-
-        override public function hasAccessToken():Boolean {
-            return !(getAccessToken() == null);
-        }
-
-        override public function setAccessToken(key:String, secret:String):void {
-            if (key && secret) {
-              authToken = new OAuthToken(key, secret);
-            }
-        }
-
-        /* Get the stored access token, or try setting it up from loader params */
-        private function getAccessToken():OAuthToken {
-            if (authToken == null) {
-              var key:String = getParam("oauth_token", null);
-              var secret:String = getParam("oauth_token_secret", null);
-
-              if ( key != null && secret != null ) {
-                  authToken = new OAuthToken(key, secret);
-              }
-            }
-            return authToken;
-        }
-
-        private function getConsumer():OAuthConsumer {
-            if (appID == null) {
-              var key:String = getParam("oauth_consumer_key", null);
-              var secret:String = getParam("oauth_consumer_secret", null);
-
-              if ( key != null && secret != null ) {
-                  appID = new OAuthConsumer(key, secret);
-              }
-            }
-            return appID;
-        }
+		// OAuth2 config
+		override public function setAccessToken(token:String):void { oauthAccessToken = token; }
+		override public function hasAccessToken():Boolean { return oauthAccessToken != null; }
+		override public function getAccessToken():String { return oauthAccessToken; }
+		override public function deleteAccessToken():void { oauthAccessToken = null; } // note you may need to blank the SharedObject too
 
         private var httpStatus:int = 0;
         
@@ -207,21 +163,14 @@ package net.systemeD.halcyon.connection {
 			dispatchEvent(new AttentionEvent(AttentionEvent.ALERT, null, "Couldn't close changeset", 1));
 		}
 
-        private function signedOAuthURL(url:String, method:String):String {
-            // method should be PUT, GET, POST or DELETE
-            var sig:IOAuthSignatureMethod = new OAuthSignatureMethod_HMAC_SHA1();
-            var oauthRequest:OAuthRequest = new OAuthRequest(method, url, null, getConsumer(), authToken);
-            var urlStr:Object = oauthRequest.buildRequest(sig, OAuthRequest.RESULT_TYPE_URL_STRING);
-            return String(urlStr);
-        }
-
 		private function sendOAuthPut(url:String, xml:XML, onComplete:Function, onError:Function, onStatus:Function):void {
             // build the request
-            var urlReq:URLRequest = new URLRequest(signedOAuthURL(url, "PUT"));
+            var urlReq:URLRequest = new URLRequest(url);
             urlReq.method = "POST";
 			if (xml) { urlReq.data = xml.toXMLString(); } else { urlReq.data = true; }
             urlReq.contentType = "application/xml";
-            urlReq.requestHeaders = [ new URLRequestHeader("X-HTTP-Method-Override", "PUT"),
+            urlReq.requestHeaders = [ new URLRequestHeader("Authorization", "Bearer "+oauthAccessToken),
+			                          new URLRequestHeader("X-HTTP-Method-Override", "PUT"),
 			                          new URLRequestHeader("X-Error-Format", "XML") ];
             var loader:URLLoader = new URLLoader();
             loader.addEventListener(Event.COMPLETE, onComplete);
@@ -231,8 +180,9 @@ package net.systemeD.halcyon.connection {
 		}
 
         private function sendOAuthGet(url:String, onComplete:Function, onError:Function, onStatus:Function):void {
-            var urlReq:URLRequest = new URLRequest(signedOAuthURL(url, "GET"));
+            var urlReq:URLRequest = new URLRequest(url);
             urlReq.method = "GET";
+            urlReq.requestHeaders = [ new URLRequestHeader("Authorization", "Bearer "+oauthAccessToken) ];
             var loader:URLLoader = new URLLoader();
             loader.addEventListener(Event.COMPLETE, onComplete);
             loader.addEventListener(IOErrorEvent.IO_ERROR, onError);
@@ -266,9 +216,9 @@ package net.systemeD.halcyon.connection {
             // build the actual request
 			var serv:HTTPService=new HTTPService();
 			serv.method="POST";
-			serv.url=signedOAuthURL(url, "POST");
+			serv.url=url;
 			serv.contentType = "text/xml";
-			serv.headers={'X-Error-Format':'xml'};
+			serv.headers={'X-Error-Format':'xml', "Authorization": "Bearer "+oauthAccessToken};
 			serv.request=" ";
 			serv.resultFormat="e4x";
 			serv.requestTimeout=0;

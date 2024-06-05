@@ -4,7 +4,6 @@ package net.systemeD.halcyon.connection {
 
 	import flash.system.Security;
 	import flash.net.*;
-	import org.iotashan.oauth.*;
 
 	import net.systemeD.halcyon.MapEvent;
     import net.systemeD.halcyon.connection.bboxes.*;

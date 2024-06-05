@@ -57,11 +57,11 @@
 			  <s:TextInput id="overviewServer" change="overviewServerSet()" width="100%" />
 			</s:HGroup>
 			<s:HGroup width="100%" verticalAlign="middle">
-		      <s:Label text="OAuth consumer key: "/>
-			  <s:TextInput id="oauthKey" change="oauthKeySet()" width="100%" />
+		      <s:Label text="OAuth client ID: "/>
+			  <s:TextInput id="oauthId" change="oauthIdSet()" width="100%" />
 			</s:HGroup>
 			<s:HGroup width="100%" verticalAlign="middle">
-		      <s:Label text="OAuth consumer secret: "/>
+		      <s:Label text="OAuth client secret: "/>
 			  <s:TextInput id="oauthSecret" change="oauthSecretSet()" width="100%" />
 			</s:HGroup>
 
@@ -152,14 +152,14 @@
 	}
 	
 	private function doLogout():void {
-		conn.deleteAuthToken();
+		conn.deleteAccessToken();
 		logout.enabled = false;
 	}
 	
 	private function doReset():void {
-		conn.deleteAuthToken();
-		userState.setProperty("oauth_consumer_key",null);
-		userState.setProperty("oauth_consumer_secret",null);
+		conn.deleteAccessToken();
+		userState.setProperty("oauth2_client_id",null);
+		userState.setProperty("oauth2_client_secret",null);
 		dataServer.text="https://www.openstreetmap.org/api/0.6/";
 		overviewServer.text="https://tile.openstreetmap.org/";
 		dataServerSet(); overviewServerSet();
@@ -173,13 +173,13 @@
 	private function overviewServerSet():void {
 		userState.setProperty("overview_tiles",overviewServer.text); flush();
 	}
-	private function oauthKeySet():void {
-		userState.setProperty("oauth_consumer_key",oauthKey.text); flush();
-		conn.deleteAuthToken();
+	private function oauthIdSet():void {
+		userState.setProperty("oauth2_client_id",oauthId.text); flush();
+		conn.deleteAccessToken();
 	}
 	private function oauthSecretSet():void {
-		userState.setProperty("oauth_consumer_secret",oauthSecret.text); flush();
-		conn.deleteAuthToken();
+		userState.setProperty("oauth2_client_secret",oauthSecret.text); flush();
+		conn.deleteAccessToken();
 	}
 
 ]]>

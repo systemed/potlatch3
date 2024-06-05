@@ -146,7 +146,7 @@
 		private var mouseTimer:Timer;
 		private var resizeTimer:Timer;
 
-		public var version:String="3.0";
+		public var version:String="3.1";
         include "build_date.as";
 
 		private function startInit():void {
@@ -220,8 +220,11 @@
 			var params:Object = {
 				api: "https://www.openstreetmap.org/api/0.6/",
 				connection: "XML",
-				oauth_consumer_key: "8IJxvRqJ2b2Rgfv6RCf6Sw",
-				oauth_consumer_secret: "Ojod3JTQCPCPOQ3HZNlX5bxiRwLTtyzgcHCiTcyI",
+				oauth2_authorize_url: "https://www.openstreetmap.org/oauth2/authorize",
+				oauth2_access_token_url: "https://www.openstreetmap.org/oauth2/token",
+				oauth2_callback_url: "https://www.systemed.net/potlatch/oauth_callback",
+				oauth2_client_id: "__client_id_here__",
+				oauth2_client_secret: "__client_secret_here__",
 				lat: 0,
 				lon: 0,
 				zoom: 2,
@@ -338,8 +341,8 @@
 			floatingMap.y=36;
 
             // set the access token from saved cookie
-            var tokenObject:SharedObject = SharedObject.getLocal("access_token","/");
-            conn.setAccessToken(tokenObject.data["oauth_token"], tokenObject.data["oauth_token_secret"]);
+            var tokenObject:SharedObject = SharedObject.getLocal("oauth2_access_token","/");
+            conn.setAccessToken(tokenObject.data["access_token"]);
 
             // Load any requested GPX track
             if (loaderInfo.parameters['gpx']) {
