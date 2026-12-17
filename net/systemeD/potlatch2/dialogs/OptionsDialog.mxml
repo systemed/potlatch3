@@ -84,8 +84,12 @@
 		      <s:Label text="Mapbox API key: "/>
 			  <s:TextInput id="mapboxKey" change="mapboxKeySet()" width="100%" />
 			</s:HGroup>
+			<s:HGroup width="100%" verticalAlign="middle">
+		      <s:Label text="Thunderforest API key: "/>
+			  <s:TextInput id="thunderforestKey" change="thunderforestKeySet()" width="100%" />
+			</s:HGroup>
 
-			<mx:Text width="100%" text="Used by the Mapbox Satellite background. Reselect the background after changing it." />
+			<mx:Text width="100%" text="Used by the Mapbox and Thunderforest backgrounds. Reselect the background after changing a key." />
 		</s:NavigatorContent>
 	</mx:TabNavigator>
 
@@ -111,6 +115,7 @@
     import net.systemeD.halcyon.connection.Connection;
     import net.systemeD.halcyon.connection.XMLConnection;
     import net.systemeD.halcyon.connection.StatusFetcher;
+    import net.systemeD.potlatch2.collections.Imagery;
 
 	private var userState:SharedObject=SharedObject.getLocal("user_state","/");
     private var connTabInited:Boolean = false;
@@ -139,6 +144,7 @@
 		}
 		if (event.newIndex==2 && !imageryTabInited) {
 			mapboxKey.text = userState.data['mapbox_apikey'] || "";
+			thunderforestKey.text = userState.data['thunderforest_apikey'] || "";
 			imageryTabInited = true;
 		}
 	}
@@ -202,6 +208,10 @@
 	}
 	private function mapboxKeySet():void {
 		userState.setProperty("mapbox_apikey",mapboxKey.text); flush();
+	}
+	private function thunderforestKeySet():void {
+		userState.setProperty("thunderforest_apikey",thunderforestKey.text); flush();
+		Imagery.instance().dispatchEvent(new Event("collection_changed"));
 	}
 
 ]]>

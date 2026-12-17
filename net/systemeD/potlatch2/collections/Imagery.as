@@ -153,7 +153,7 @@ package net.systemeD.potlatch2.collections {
 					}
 				} else if (!bg.type || bg.type=='tms' || bg.type=='bing') {
 					// if there's no bbox (i.e. global set) and default is set, include it
-					if (bg.name=='None' || bg.default || bg.userDefined) { available.push(bg); }
+					if (bg.name=='None' || bg.default || bg.userDefined || hasApiKey(bg)) { available.push(bg); }
 				}
 			}
 			available.sort(function(a:Object,b:Object):int {
@@ -164,6 +164,19 @@ package net.systemeD.potlatch2.collections {
 				return 0;
 			});
 			return new ArrayCollection(available);
+		}
+
+		/** Name of the user_state property holding the API key for a tile URL, or null if none is supported. */
+		public static function apiKeyName(url:String):String {
+			if (url.indexOf('.mapbox.com/')>-1) return 'mapbox_apikey';
+			if (url.indexOf('.thunderforest.com/')>-1) return 'thunderforest_apikey';
+			return null;
+		}
+
+		private function hasApiKey(bg:Object):Boolean {
+			var url:String=bg.url ? String(bg.url) : '';
+			var keyName:String=apiKeyName(url);
+			return url.indexOf('{apikey}')>-1 && keyName && SharedObject.getLocal("user_state","/").data[keyName];
 		}
 
 		public function pointInPolygon(x:Number,y:Number,vertices:Array):Boolean {
