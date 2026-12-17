@@ -230,6 +230,9 @@ package net.systemeD.halcyon {
 				t=t.replace(ROUNDROBIN,p);
 				count++;
 			}
+			if (t.indexOf('{apikey}')>-1 && t.indexOf('.mapbox.com/')>-1) {
+				t=t.replace('{apikey}',SharedObject.getLocal("user_state","/").data['mapbox_apikey'] || '');
+			}
 
 			for each (var block:* in blocks) { if (t.match(block)) return ''; }
 			return t;
