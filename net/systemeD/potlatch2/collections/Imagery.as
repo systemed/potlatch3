@@ -173,10 +173,11 @@ package net.systemeD.potlatch2.collections {
 			return null;
 		}
 
+		/** Whether a background's tile URL needs an API key that the user has stored. */
 		private function hasApiKey(bg:Object):Boolean {
-			var url:String=bg.url ? String(bg.url) : '';
+			var url:String=String(bg.url);
 			var keyName:String=apiKeyName(url);
-			return url.indexOf('{apikey}')>-1 && keyName && SharedObject.getLocal("user_state","/").data[keyName];
+			return keyName!=null && url.indexOf('{apikey}')>-1 && Boolean(SharedObject.getLocal("user_state","/").data[keyName]);
 		}
 
 		public function pointInPolygon(x:Number,y:Number,vertices:Array):Boolean {
