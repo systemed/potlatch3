@@ -146,7 +146,7 @@
 		private var mouseTimer:Timer;
 		private var resizeTimer:Timer;
 
-		public var version:String="3.1";
+		public var version:String="3.1.1";
         include "build_date.as";
 
 		private function startInit():void {
